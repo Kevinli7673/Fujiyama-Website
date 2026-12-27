@@ -2,7 +2,7 @@ import Hero from "../components/Hero";
 import Story from "../components/Story";
 import Menu from "../components/Menu";
 import Contact from "../components/Contact";
-import StickyActions from "../components/StickyActions";
+import Nav from "../components/Nav";
 import { getGoogleRating } from "../lib/rating";
 
 function RestaurantJsonLd({ rating }: { rating: { rating: number; count: number } }) {
@@ -65,12 +65,12 @@ export default async function Home() {
   return (
     <>
       <RestaurantJsonLd rating={googleRating} />
-      <main>
-        <StickyActions />
-        <Hero googleRating={googleRating} />
-        <Story />
-        <Menu />
+      <main className="bg-white text-ink">
+        <Nav />
+        <Hero />
         <Contact />
+        <Menu />
+        <Story googleRating={googleRating} />
       </main>
     </>
   );

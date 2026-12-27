@@ -77,7 +77,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={instrumentSans.variable}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={instrumentSans.variable}
+    >
       <body className="bg-white" suppressHydrationWarning>
         {children}
         <Analytics />
