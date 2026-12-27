@@ -1,4 +1,7 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/restaurant";
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,9 +9,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/api/"],
       },
     ],
-    sitemap: "https://fujiyamasteakhouse.com/sitemap.xml",
+    sitemap: SITE_URL + "/sitemap.xml",
   };
 }

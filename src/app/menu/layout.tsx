@@ -1,19 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Menu",
-  description:
-    "Full menu for Fujiyama Japanese Steakhouse — hibachi dinners, signature sushi rolls, sashimi combos, appetizers, kids plates, beer, wine & sake. Bushnell, FL.",
-  alternates: {
-    canonical: "https://fujiyamasteakhouse.com/menu",
-  },
-  openGraph: {
-    title: "Menu — Fujiyama Japanese Steakhouse",
-    description:
-      "Hibachi dinners, signature sushi rolls, sashimi combos, and more. View our full menu.",
-    url: "https://fujiyamasteakhouse.com/menu",
-  },
-};
+export const metadata = pageMetadata(
+  "/menu",
+  "Hibachi & Sushi Menu | Fujiyama Japanese Steakhouse, Bushnell, FL",
+  "Explore Fujiyama’s menu and prices in Bushnell, FL. Search hibachi dinners, signature rolls, sashimi, kids’ plates and drinks. Call (352) 569-1017 to order.",
+);
 
 export default function MenuLayout({
   children,

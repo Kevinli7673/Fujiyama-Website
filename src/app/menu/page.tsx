@@ -1,15 +1,75 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { categories, groups, type MenuGroup } from "./menu-data";
 
-const sushiShortcuts = [
-  ["sushi-roll-handroll", "Rolls"],
-  ["signature-roll", "Signature"],
-  ["sushi-sashimi-alacarte", "À la carte"],
-  ["sushi-bar-entrees", "Entrées"],
-];
+function SushiShortcuts() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: Event) {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={container}
+      className="ml-auto mr-4 lg:relative lg:z-10 lg:mr-6"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls="sushi-shortcuts"
+        onClick={() => setOpen(!open)}
+        className="min-h-11 cursor-pointer text-sm font-medium text-primary lg:min-w-24 lg:rounded-md lg:bg-accent lg:px-4 lg:text-base lg:font-semibold lg:hover:bg-primary/15 lg:aria-expanded:bg-primary lg:aria-expanded:text-white"
+      >
+        {open ? "Close" : "Jump to"}
+      </button>
+      <nav
+        id="sushi-shortcuts"
+        aria-label="Sushi sections"
+        hidden={!open}
+        className="absolute inset-x-0 top-full max-h-[50dvh] divide-y divide-ink/10 overflow-y-auto border-b border-ink/15 bg-white shadow-[0_10px_14px_-14px_#1c191766] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150 lg:left-auto lg:mt-2 lg:w-72 lg:rounded-lg lg:border lg:shadow-[0_12px_32px_-6px_#1c19173d]"
+      >
+        {categories
+          .filter(({ group }) => group === "Sushi")
+          .map(({ id, title }) => (
+            <button
+              key={id}
+              type="button"
+              className="block min-h-12 w-full cursor-pointer py-3 text-left text-base hover:text-primary focus-visible:outline-offset-[-2px] lg:px-5 lg:py-4 lg:font-medium lg:hover:bg-accent lg:focus-visible:bg-accent"
+              onClick={() => {
+                setOpen(false);
+                const section = document.getElementById(id);
+                section?.focus({ preventScroll: true });
+                section?.scrollIntoView({ behavior: "instant" });
+              }}
+            >
+              {title}
+            </button>
+          ))}
+      </nav>
+    </div>
+  );
+}
 
 function normalize(text: string) {
   return text
@@ -36,6 +96,7 @@ export default function MenuPage() {
   const [query, setQuery] = useState("");
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const [previous, setPrevious] = useState<MenuGroup | null>(null);
   const terms = normalize(query).trim().split(/\s+/);
 
   function resetScroll() {
@@ -45,10 +106,20 @@ export default function MenuPage() {
   }
 
   function toggleSearch() {
+    setPrevious(null);
     resetScroll();
     if (searching) toggle.current?.focus({ preventScroll: true });
     setQuery("");
     setSearching(!searching);
+  }
+
+  function selectGroup(label: MenuGroup) {
+    resetScroll();
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    setPrevious(reduced || label === group ? null : group);
+    setGroup(label);
   }
 
   const sections = fullMenu.flatMap((category) => {
@@ -97,6 +168,7 @@ export default function MenuPage() {
             <h1 className="text-[2rem] font-medium leading-tight tracking-tight sm:text-[2.5rem]">
               Menu
             </h1>
+            {!searching && group === "Sushi" && <SushiShortcuts />}
             <button
               ref={toggle}
               hidden={!interactive}
@@ -133,10 +205,7 @@ export default function MenuPage() {
                   key={label}
                   type="button"
                   aria-pressed={label === group}
-                  onClick={() => {
-                    resetScroll();
-                    setGroup(label);
-                  }}
+                  onClick={() => selectGroup(label)}
                   className="relative min-h-12 min-w-11 cursor-pointer text-base font-medium tracking-tight text-body after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-primary after:opacity-0 after:transition-opacity hover:text-primary aria-pressed:text-primary aria-pressed:after:opacity-100"
                 >
                   {label}
@@ -144,27 +213,6 @@ export default function MenuPage() {
               ))}
             </nav>
           ) : null}
-          {!searching && group === "Sushi" && (
-            <nav
-              aria-label="Jump to sushi section"
-              className="flex flex-wrap justify-between border-b border-ink/10 text-sm text-body"
-            >
-              {sushiShortcuts.map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="min-h-11 min-w-11 cursor-pointer underline decoration-ink/25 underline-offset-4 hover:text-primary"
-                  onClick={() => {
-                    const target = document.getElementById(id);
-                    target?.focus({ preventScroll: true });
-                    target?.scrollIntoView({ behavior: "instant" });
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-          )}
         </div>
 
         <p role="status" className="sr-only">
@@ -181,56 +229,24 @@ export default function MenuPage() {
             No dishes found. Try another name or ingredient.
           </p>
         )}
-        {sections.map(({ id, title, subtitle, items, note }) => (
-          <section
-            key={id}
-            id={id}
-            tabIndex={-1}
-            aria-labelledby={id + "-title"}
-            className="scroll-mt-44 pt-8 focus:outline-none"
-          >
-            <h2
-              id={id + "-title"}
-              className="text-[1.375rem] font-semibold leading-tight tracking-tight"
+        <div className="relative overflow-clip">
+          <DishList sections={sections} />
+          {previous && previous !== group && (
+            <div
+              key={previous}
+              inert
+              aria-hidden="true"
+              className="menu-outgoing absolute inset-0 bg-white"
+              onAnimationEnd={() => setPrevious(null)}
             >
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-body">
-                {subtitle}
-              </p>
-            )}
-            <ul className="mt-3">
-              {items.map((item, index) =>
-                "heading" in item ? (
-                  <li key={item.heading}>
-                    <h3 className="pt-5 text-sm font-semibold text-body">
-                      {item.heading}
-                    </h3>
-                  </li>
-                ) : (
-                  <li
-                    key={index}
-                    className="flex items-baseline justify-between gap-4 border-b border-ink/10 py-3.5"
-                  >
-                    <div>
-                      {item.name}
-                      {item.description && (
-                        <p className="mt-1 text-sm text-body">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                    <span className="shrink-0 text-[0.9375rem] tabular-nums">
-                      {item.price}
-                    </span>
-                  </li>
-                ),
-              )}
-            </ul>
-            {note && <p className="mt-3 text-sm text-body">{note}</p>}
-          </section>
-        ))}
+              <DishList
+                sections={fullMenu.filter(
+                  (section) => section.group === previous,
+                )}
+              />
+            </div>
+          )}
+        </div>
         <footer className="mt-12 border-t border-ink/20 pt-6 text-sm">
           <a
             href="tel:+13525691017"
@@ -245,4 +261,55 @@ export default function MenuPage() {
       </div>
     </main>
   );
+}
+
+function DishList({ sections }: { sections: typeof categories }) {
+  return sections.map(({ id, title, subtitle, items, note }) => (
+    <section
+      key={id}
+      id={id}
+      tabIndex={-1}
+      aria-labelledby={id + "-title"}
+      className="scroll-mt-32 pt-8 focus:outline-none"
+    >
+      <h2
+        id={id + "-title"}
+        className="text-[1.375rem] font-semibold leading-tight tracking-tight"
+      >
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-body">
+          {subtitle}
+        </p>
+      )}
+      <ul className="mt-3">
+        {items.map((item, index) =>
+          "heading" in item ? (
+            <li key={item.heading}>
+              <h3 className="pt-5 text-sm font-semibold text-body">
+                {item.heading}
+              </h3>
+            </li>
+          ) : (
+            <li
+              key={index}
+              className="flex items-baseline justify-between gap-4 border-b border-ink/10 py-3.5"
+            >
+              <div>
+                {item.name}
+                {item.description && (
+                  <p className="mt-1 text-sm text-body">{item.description}</p>
+                )}
+              </div>
+              <span className="shrink-0 text-[0.9375rem] tabular-nums">
+                {item.price}
+              </span>
+            </li>
+          ),
+        )}
+      </ul>
+      {note && <p className="mt-3 text-sm text-body">{note}</p>}
+    </section>
+  ));
 }

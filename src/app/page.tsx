@@ -3,21 +3,29 @@ import Story from "../components/Story";
 import Menu from "../components/Menu";
 import Contact from "../components/Contact";
 import Nav from "../components/Nav";
-import { getGoogleRating } from "../lib/rating";
+import { pageMetadata } from "@/lib/metadata";
+import { MAPS_URL, NAME, SITE_URL, STREET } from "@/lib/restaurant";
 
-function RestaurantJsonLd({ rating }: { rating: { rating: number; count: number } }) {
+export const metadata = pageMetadata(
+  "/",
+  "Fujiyama Japanese Steakhouse | Hibachi & Sushi in Bushnell, FL",
+  `Visit Fujiyama in Bushnell, Florida for hibachi, hand-rolled sushi and sashimi. Browse the menu, check hours and get directions to ${STREET}.`,
+);
+
+function RestaurantJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
-    name: "Fujiyama Japanese Steakhouse",
-    image: "https://fujiyamasteakhouse.com/og-image.jpg",
-    url: "https://fujiyamasteakhouse.com",
+    name: NAME,
+    image: SITE_URL + "/og-image.jpg",
+    url: SITE_URL,
+    hasMap: MAPS_URL,
     telephone: "+1-352-569-1017",
     priceRange: "$$",
     servesCuisine: ["Japanese", "Sushi", "Hibachi", "Steakhouse"],
     address: {
       "@type": "PostalAddress",
-      streetAddress: "2571 E County Road 48",
+      streetAddress: STREET,
       addressLocality: "Bushnell",
       addressRegion: "FL",
       postalCode: "33513",
@@ -25,8 +33,8 @@ function RestaurantJsonLd({ rating }: { rating: { rating: number; count: number 
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 28.6653,
-      longitude: -82.0829,
+      latitude: 28.6682687,
+      longitude: -82.1466783,
     },
     openingHoursSpecification: [
       {
@@ -42,13 +50,7 @@ function RestaurantJsonLd({ rating }: { rating: { rating: number; count: number 
         closes: "21:00",
       },
     ],
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: rating.rating,
-      reviewCount: rating.count,
-      bestRating: 5,
-    },
-    hasMenu: "https://fujiyamasteakhouse.com/menu",
+    hasMenu: SITE_URL + "/menu",
   };
 
   return (
@@ -59,18 +61,16 @@ function RestaurantJsonLd({ rating }: { rating: { rating: number; count: number 
   );
 }
 
-export default async function Home() {
-  const googleRating = await getGoogleRating();
-
+export default function Home() {
   return (
     <>
-      <RestaurantJsonLd rating={googleRating} />
+      <RestaurantJsonLd />
       <main className="bg-white text-ink">
         <Nav />
         <Hero />
         <Contact />
         <Menu />
-        <Story googleRating={googleRating} />
+        <Story />
       </main>
     </>
   );

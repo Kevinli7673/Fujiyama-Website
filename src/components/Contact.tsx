@@ -1,5 +1,4 @@
-﻿const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Fujiyama+Japanese+Steakhouse+2571+E+County+Road+48+Bushnell+FL+33513";
+import { MAPS_URL, STREET } from "@/lib/restaurant";
 
 const hours = [
   ["Tuesday – Saturday", "11 AM – 9:30 PM"],
@@ -31,7 +30,7 @@ export default function Contact() {
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">Location</h2>
         <address className="mt-5 not-italic leading-relaxed">
-          2571 E County Road 48
+          {STREET}
           <br />
           Bushnell, FL 33513
         </address>
