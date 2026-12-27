@@ -100,9 +100,14 @@ html {
     animation: fade-in 400ms ease-out;
   }
 
+  /* The old list leaves before the new one appears, so they never overlap. */
   .menu-outgoing {
-    animation: fade-in 150ms ease-out reverse forwards;
+    animation: fade-in 120ms ease-in reverse forwards;
     pointer-events: none;
+  }
+
+  .menu-incoming {
+    animation: fade-in 280ms ease-out 120ms backwards;
   }
 
   :is(a[href], button:enabled, input, textarea, select) {
