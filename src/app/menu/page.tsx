@@ -13,7 +13,8 @@ function SectionLinks({
 }) {
   const sections = categories.filter((category) => category.group === group);
   const [active, setActive] = useState(sections[0].id);
-  const jumpedTo = useRef<number | null>(null);
+  const frame = useRef(0);
+  const landedAt = useRef<number | null>(null);
 
   useEffect(() => {
     const ids = categories
@@ -21,18 +22,59 @@ function SectionLinks({
       .map(({ id }) => id);
 
     function update() {
-      // A short last section can't reach the top, so keep the tapped link marked.
-      if (window.scrollY === jumpedTo.current) return;
-      jumpedTo.current = null;
+      // Keep the tapped link marked while gliding past other sections, and after
+      // landing, as a short last section can't reach the top.
+      if (frame.current || window.scrollY === landedAt.current) return;
+      landedAt.current = null;
       const current = ids.findLast((id) => {
         const section = document.getElementById(id);
         return section && section.getBoundingClientRect().top <= 200;
       });
       setActive(current ?? ids[0]);
     }
+    function stopGlide() {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    }
+
+    const takeovers = ["wheel", "pointerdown", "keydown"];
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    takeovers.forEach((type) =>
+      window.addEventListener(type, stopGlide, { passive: true }),
+    );
+    return () => {
+      stopGlide();
+      window.removeEventListener("scroll", update);
+      takeovers.forEach((type) => window.removeEventListener(type, stopGlide));
+    };
   }, [group]);
+
+  // Browsers time smooth scrolling very differently (Safari takes about 0.2s
+  // however far it goes), so the glide is timed here.
+  function glideTo(section: HTMLElement) {
+    const from = window.scrollY;
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
+    const distance = Math.min(
+      section.getBoundingClientRect().top - margin,
+      document.documentElement.scrollHeight - window.innerHeight - from,
+    );
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const duration = reduced ? 0 : Math.min(300 + Math.abs(distance) / 8, 650);
+    let start: number | undefined;
+
+    function step(now: number) {
+      start ??= now;
+      const t = duration ? Math.min((now - start) / duration, 1) : 1;
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      window.scrollTo({ top: from + distance * eased, behavior: "instant" });
+      frame.current = t < 1 ? requestAnimationFrame(step) : 0;
+      if (t === 1) landedAt.current = window.scrollY;
+    }
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(step);
+  }
 
   return (
     <nav
@@ -48,10 +90,10 @@ function SectionLinks({
           aria-current={id === active ? "true" : undefined}
           onClick={() => {
             const section = document.getElementById(id);
-            section?.focus({ preventScroll: true });
-            section?.scrollIntoView({ behavior: "instant" });
-            jumpedTo.current = window.scrollY;
+            if (!section) return;
+            section.focus({ preventScroll: true });
             setActive(id);
+            glideTo(section);
           }}
           className="h-11 min-w-8 cursor-pointer whitespace-nowrap text-left text-sm text-body decoration-1 underline-offset-[6px] hover:text-primary aria-[current]:text-ink aria-[current]:underline lg:text-base"
         >
