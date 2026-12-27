@@ -18,6 +18,7 @@ type MenuEntry = MenuItem | { heading: string };
 type MenuCategory = {
   id: string;
   title: string;
+  shortTitle: string;
   subtitle?: string;
   note?: string;
   group: MenuGroup;
@@ -32,6 +33,7 @@ export const categories: MenuCategory[] = [
   {
     id: "soup-salad",
     title: "Soup & salad",
+    shortTitle: "Soup & salad",
     group: "Starters",
     items: [
       { name: "Miso Soup", price: "$2.50" },
@@ -46,6 +48,7 @@ export const categories: MenuCategory[] = [
   {
     id: "kitchen-appetizers",
     title: "Kitchen appetizers",
+    shortTitle: "Appetizers",
     note: "* Contains raw or undercooked ingredients",
     group: "Starters",
     items: [
@@ -62,6 +65,7 @@ export const categories: MenuCategory[] = [
   {
     id: "sushi-roll-handroll",
     title: "Rolls & hand rolls",
+    shortTitle: "Rolls",
     subtitle: "Classic rolls, cut to order",
     note: "* Contains raw or undercooked ingredients",
     group: "Sushi",
@@ -88,6 +92,7 @@ export const categories: MenuCategory[] = [
   {
     id: "signature-roll",
     title: "Fujiyama signature rolls",
+    shortTitle: "Signature",
     subtitle: "Our chef's original creations",
     note: "* Contains raw or undercooked ingredients",
     group: "Sushi",
@@ -240,6 +245,7 @@ export const categories: MenuCategory[] = [
   {
     id: "sushi-sashimi-alacarte",
     title: "Sushi & sashimi à la carte",
+    shortTitle: "À la carte",
     subtitle: "2 pieces — served nigiri or sashimi style",
     note: "* Contains raw or undercooked ingredients",
     group: "Sushi",
@@ -257,6 +263,7 @@ export const categories: MenuCategory[] = [
   {
     id: "sushi-bar-entrees",
     title: "Sushi bar entrées",
+    shortTitle: "Entrées",
     subtitle: "Served with soup or house salad",
     note: "* Contains raw or undercooked ingredients",
     group: "Sushi",
@@ -307,6 +314,7 @@ export const categories: MenuCategory[] = [
   {
     id: "hibachi-dinner",
     title: "Hibachi dinner",
+    shortTitle: "Dinners",
     subtitle: "Includes soup or house salad, rice or noodles, and vegetables.",
     group: "Hibachi",
     items: [
@@ -322,6 +330,7 @@ export const categories: MenuCategory[] = [
   {
     id: "combination",
     title: "Hibachi combinations",
+    shortTitle: "Combinations",
     subtitle: "Includes soup or house salad, rice or noodles, and vegetables.",
     group: "Hibachi",
     items: [
@@ -347,6 +356,7 @@ export const categories: MenuCategory[] = [
   {
     id: "kids-menu",
     title: "Kids’ hibachi",
+    shortTitle: "Kids",
     subtitle: "For kids 10 & under, served with fried rice",
     group: "Hibachi",
     items: [
@@ -359,6 +369,7 @@ export const categories: MenuCategory[] = [
   {
     id: "side-order",
     title: "Sides",
+    shortTitle: "Sides",
     group: "Extras",
     items: [
       { name: "Fried Rice", price: "$5.00" },
@@ -369,6 +380,7 @@ export const categories: MenuCategory[] = [
   {
     id: "desserts",
     title: "Desserts",
+    shortTitle: "Desserts",
     group: "Extras",
     items: [
       { name: "Ice Cream", price: "$4.25" },
@@ -380,6 +392,7 @@ export const categories: MenuCategory[] = [
   {
     id: "beer",
     title: "Beer",
+    shortTitle: "Beer",
     subtitle: "Bottled & imported, ice cold",
     group: "Drinks",
     items: [
@@ -399,6 +412,7 @@ export const categories: MenuCategory[] = [
   {
     id: "wine",
     title: "Wine",
+    shortTitle: "Wine",
     subtitle: "By the glass",
     group: "Drinks",
     items: [
@@ -415,6 +429,7 @@ export const categories: MenuCategory[] = [
   {
     id: "sake",
     title: "Sake",
+    shortTitle: "Sake",
     group: "Drinks",
     items: [
       {

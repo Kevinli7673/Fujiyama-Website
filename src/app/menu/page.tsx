@@ -4,70 +4,61 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { categories, groups, type MenuGroup } from "./menu-data";
 
-function SushiShortcuts() {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const container = useRef<HTMLDivElement>(null);
+function SectionLinks({
+  group,
+  entering,
+}: {
+  group: MenuGroup;
+  entering: boolean;
+}) {
+  const sections = categories.filter((category) => category.group === group);
+  const [active, setActive] = useState(sections[0].id);
+  const jumpedTo = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!open) return;
-    function dismiss(event: Event) {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    const ids = categories
+      .filter((category) => category.group === group)
+      .map(({ id }) => id);
+
+    function update() {
+      // A short last section can't reach the top, so keep the tapped link marked.
+      if (window.scrollY === jumpedTo.current) return;
+      jumpedTo.current = null;
+      const current = ids.findLast((id) => {
+        const section = document.getElementById(id);
+        return section && section.getBoundingClientRect().top <= 200;
+      });
+      setActive(current ?? ids[0]);
     }
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("focusin", dismiss);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("focusin", dismiss);
-    };
-  }, [open]);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [group]);
 
   return (
-    <div
-      ref={container}
-      className="ml-auto mr-4 lg:relative lg:z-10 lg:mr-6"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) {
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
+    <nav
+      aria-label={group + " sections"}
+      className={
+        "flex gap-x-5 lg:gap-x-7" + (entering ? " menu-incoming" : "")
+      }
     >
-      <button
-        ref={trigger}
-        type="button"
-        aria-expanded={open}
-        aria-controls="sushi-shortcuts"
-        onClick={() => setOpen(!open)}
-        className="min-h-11 cursor-pointer text-sm font-medium text-primary lg:min-w-24 lg:rounded-md lg:bg-accent lg:px-4 lg:text-base lg:font-semibold lg:hover:bg-primary/15 lg:aria-expanded:bg-primary lg:aria-expanded:text-white"
-      >
-        {open ? "Close" : "Jump to"}
-      </button>
-      <nav
-        id="sushi-shortcuts"
-        aria-label="Sushi sections"
-        hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[50dvh] divide-y divide-ink/10 overflow-y-auto border-b border-ink/15 bg-white shadow-[0_10px_14px_-14px_#1c191766] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150 lg:left-auto lg:mt-2 lg:w-72 lg:rounded-lg lg:border lg:shadow-[0_12px_32px_-6px_#1c19173d]"
-      >
-        {categories
-          .filter(({ group }) => group === "Sushi")
-          .map(({ id, title }) => (
-            <button
-              key={id}
-              type="button"
-              className="block min-h-12 w-full cursor-pointer py-3 text-left text-base hover:text-primary focus-visible:outline-offset-[-2px] lg:px-5 lg:py-4 lg:font-medium lg:hover:bg-accent lg:focus-visible:bg-accent"
-              onClick={() => {
-                setOpen(false);
-                const section = document.getElementById(id);
-                section?.focus({ preventScroll: true });
-                section?.scrollIntoView({ behavior: "instant" });
-              }}
-            >
-              {title}
-            </button>
-          ))}
-      </nav>
-    </div>
+      {sections.map(({ id, shortTitle }) => (
+        <button
+          key={id}
+          type="button"
+          aria-current={id === active ? "true" : undefined}
+          onClick={() => {
+            const section = document.getElementById(id);
+            section?.focus({ preventScroll: true });
+            section?.scrollIntoView({ behavior: "instant" });
+            jumpedTo.current = window.scrollY;
+            setActive(id);
+          }}
+          className="h-11 min-w-8 cursor-pointer whitespace-nowrap text-left text-sm text-body decoration-1 underline-offset-[6px] hover:text-primary aria-[current]:text-ink aria-[current]:underline lg:text-base"
+        >
+          {shortTitle}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -118,7 +109,8 @@ export default function MenuPage() {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    setPrevious(reduced || label === group ? null : group);
+    // On a quick second tap, keep the list that is already fading out.
+    setPrevious(reduced || label === group ? null : (previous ?? group));
     setGroup(label);
   }
 
@@ -148,10 +140,11 @@ export default function MenuPage() {
 
   return (
     <main className="min-h-svh bg-white text-ink [overflow-anchor:none]">
-      <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-8">
+      {/* The extra 4rem lets short lists scroll past the header, so tabs stay put. */}
+      <div className="mx-auto flex min-h-[calc(100lvh+4rem)] max-w-3xl flex-col px-4 sm:px-8">
         <header
           ref={header}
-          className="flex h-16 items-center justify-between border-b border-ink/15"
+          className="flex h-16 shrink-0 items-center justify-between border-b border-ink/15"
         >
           <Link
             href="/"
@@ -163,12 +156,16 @@ export default function MenuPage() {
           <span className="text-sm text-body">Bushnell, FL</span>
         </header>
 
-        <div className="sticky top-0 z-10 min-h-[121px] bg-white pt-5 sm:min-h-[127px]">
+        <div
+          className={
+            "sticky top-0 z-10 bg-white pt-5" +
+            (searching ? "" : " min-h-[166px] sm:min-h-[172px]")
+          }
+        >
           <div className="mb-2 flex min-h-11 items-center justify-between">
             <h1 className="text-[2rem] font-medium leading-tight tracking-tight sm:text-[2.5rem]">
               Menu
             </h1>
-            {!searching && group === "Sushi" && <SushiShortcuts />}
             <button
               ref={toggle}
               hidden={!interactive}
@@ -213,6 +210,15 @@ export default function MenuPage() {
               ))}
             </nav>
           ) : null}
+          {interactive && !searching && (
+            <div className="border-b border-ink/10">
+              <SectionLinks
+                key={group}
+                group={group}
+                entering={previous !== null && previous !== group}
+              />
+            </div>
+          )}
         </div>
 
         <p role="status" className="sr-only">
@@ -224,42 +230,54 @@ export default function MenuPage() {
               ) + " dishes found"
             : group}
         </p>
-        {sections.length === 0 && (
-          <p className="py-8 text-body">
-            No dishes found. Try another name or ingredient.
-          </p>
-        )}
-        <div className="relative overflow-clip">
-          <DishList sections={sections} />
+        <div className="relative grow overflow-clip">
+          <div
+            key={group}
+            className={previous && previous !== group ? "menu-incoming" : ""}
+            onAnimationEnd={() => setPrevious(null)}
+          >
+            {sections.length === 0 && (
+              <p className="py-8 text-body">
+                No dishes found. Try another name or ingredient.
+              </p>
+            )}
+            <DishList sections={sections} />
+            <MenuFooter />
+          </div>
           {previous && previous !== group && (
             <div
-              key={previous}
+              key={"outgoing-" + previous}
               inert
               aria-hidden="true"
-              className="menu-outgoing absolute inset-0 bg-white"
-              onAnimationEnd={() => setPrevious(null)}
+              className="menu-outgoing absolute inset-x-0 top-0"
             >
               <DishList
                 sections={fullMenu.filter(
                   (section) => section.group === previous,
                 )}
               />
+              <MenuFooter />
             </div>
           )}
         </div>
-        <footer className="mt-12 border-t border-ink/20 pt-6 text-sm">
-          <a
-            href="tel:+13525691017"
-            className="inline-block py-2 font-medium text-primary underline underline-offset-4"
-          >
-            Call to order (352) 569-1017
-          </a>
-          <p className="mt-2 text-body">
-            Tue–Sat 11 AM – 9:30 PM · Sun noon – 9 PM · Closed Monday
-          </p>
-        </footer>
       </div>
     </main>
+  );
+}
+
+function MenuFooter() {
+  return (
+    <footer className="mt-12 border-t border-ink/20 pb-16 pt-6 text-sm">
+      <a
+        href="tel:+13525691017"
+        className="inline-block py-2 font-medium text-primary underline underline-offset-4"
+      >
+        Call to order (352) 569-1017
+      </a>
+      <p className="mt-2 text-body">
+        Tue–Sat 11 AM – 9:30 PM · Sun noon – 9 PM · Closed Monday
+      </p>
+    </footer>
   );
 }
 
@@ -270,7 +288,7 @@ function DishList({ sections }: { sections: typeof categories }) {
       id={id}
       tabIndex={-1}
       aria-labelledby={id + "-title"}
-      className="scroll-mt-32 pt-8 focus:outline-none"
+      className="scroll-mt-41 pt-8 focus:outline-none"
     >
       <h2
         id={id + "-title"}
