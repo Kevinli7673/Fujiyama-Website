@@ -1,174 +1,57 @@
-"use client";
-
-import Image from "next/image";
-import { motion } from "framer-motion";
-import {
-  ClockIcon,
-  MapPinIcon,
-  NavigationIcon,
-  PhoneIcon,
-} from "./icons";
-import { FujiArt, LanternArt, SideDecor } from "./decor";
-import SpotlightCard from "./SpotlightCard";
-
-const MAPS_URL =
+﻿const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=Fujiyama+Japanese+Steakhouse+2571+E+County+Road+48+Bushnell+FL+33513";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" as const },
-  },
-};
+const hours = [
+  ["Tuesday – Saturday", "11 AM – 9:30 PM"],
+  ["Sunday", "Noon – 9 PM"],
+  ["Monday", "Closed"],
+];
 
-function InfoCard({
-  icon,
-  title,
-  children,
-  className = "",
-}: {
-  icon: React.ReactNode;
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
+export default function Contact() {
   return (
-    <SpotlightCard
-      className={`rounded-xl border border-line bg-paper p-6 ${className}`}
-      spotlightColor="rgba(198, 149, 74, 0.18)"
+    <section
+      id="contact"
+      aria-label="Hours and location"
+      className="mx-auto grid max-w-6xl scroll-mt-16 gap-8 px-6 pt-12 md:grid-cols-2 md:px-8 md:pt-20"
     >
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-card text-ink">
-          {icon}
-        </span>
-        <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Hours</h2>
+        <dl className="mt-3 divide-y divide-ink/10 text-[0.9375rem]">
+          {hours.map(([day, time]) => (
+            <div
+              key={day}
+              className="flex flex-wrap justify-between gap-2 py-3"
+            >
+              <dt className="text-body">{day}</dt>
+              <dd className="tabular-nums">{time}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <div className="mt-4 text-sm leading-relaxed text-body">{children}</div>
-    </SpotlightCard>
-  );
-}
-
-function Contact() {
-  return (
-    <section id="contact" className="relative overflow-hidden border-t border-line bg-paper py-24 md:py-32">
-      <SideDecor side="right" className="-right-12 bottom-10 w-52 md:w-72">
-        <FujiArt className="w-full" />
-      </SideDecor>
-      <SideDecor side="left" className="-left-6 top-24 w-24 md:w-32">
-        <LanternArt className="w-full" />
-      </SideDecor>
-      <div className="relative mx-auto max-w-6xl px-6 md:px-8">
-        {/* Centered header */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <span className="inline-flex rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-ink">
-            Visit Us
-          </span>
-          <h2 className="mt-6 text-balance text-4xl font-semibold tracking-tight text-ink md:text-5xl">
-            Location &amp; Contact
-          </h2>
-          <p className="mt-5 text-pretty text-body">
-            Find us on County Road 48 in Bushnell — an easy stop off I-75. We
-            look forward to cooking for you.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="mt-16 grid gap-8 lg:grid-cols-2"
-        >
-          {/* Info cards + actions */}
-          <div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <InfoCard icon={<MapPinIcon className="h-5 w-5" />} title="Address">
-                2571 E County Road 48
-                <br />
-                Bushnell, FL 33513
-              </InfoCard>
-
-              <InfoCard icon={<PhoneIcon className="h-5 w-5" />} title="Phone">
-                <a
-                  href="tel:+13525691017"
-                  className="transition-colors hover:text-ink"
-                >
-                  (352) 569-1017
-                </a>
-              </InfoCard>
-
-              <InfoCard
-                icon={<ClockIcon className="h-5 w-5" />}
-                title="Hours"
-                className="sm:col-span-2"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex justify-between gap-4">
-                    <span>Tuesday – Saturday</span>
-                    <span className="whitespace-nowrap">11:00 AM – 9:30 PM</span>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <span>Sunday</span>
-                    <span className="whitespace-nowrap">12:00 PM – 9:00 PM</span>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <span>Monday</span>
-                    <span>Closed</span>
-                  </div>
-                </div>
-              </InfoCard>
-            </div>
-
-          </div>
-
-          {/* Map card */}
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card p-6">
-            <div className="relative aspect-[865/622] w-full overflow-hidden rounded-xl">
-              <Image
-                src="/map-bushnell.png"
-                alt="Map showing Fujiyama Japanese Steakhouse location in Bushnell, FL"
-                fill
-                className="object-contain"
-              />
-              <a
-                href={MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-neutral-700"
-              >
-                <NavigationIcon className="h-4 w-4" />
-                Open in Maps
-              </a>
-            </div>
-            <div className="mt-6 text-center">
-              <h3 className="text-lg font-semibold text-ink">
-                Find Us in Bushnell
-              </h3>
-            </div>
-            <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-paper p-4">
-              <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
-              <div className="text-sm">
-                <p className="font-semibold text-ink">
-                  Fujiyama Japanese Steakhouse
-                </p>
-                <p className="text-body">
-                  2571 E County Road 48, Bushnell, FL
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Location</h2>
+        <address className="mt-5 not-italic leading-relaxed">
+          2571 E County Road 48
+          <br />
+          Bushnell, FL 33513
+        </address>
+        <div className="mt-3 flex flex-wrap gap-x-6 text-[0.9375rem] font-medium">
+          <a
+            href={MAPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-3 text-primary underline underline-offset-4 hover:text-ink"
+          >
+            Open in Maps
+          </a>
+          <a
+            href="tel:+13525691017"
+            className="py-3 underline decoration-ink/30 underline-offset-4 hover:text-primary"
+          >
+            (352) 569-1017
+          </a>
+        </div>
       </div>
     </section>
   );
 }
-
-export default Contact;

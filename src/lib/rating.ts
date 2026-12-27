@@ -9,6 +9,8 @@ export async function getGoogleRating(): Promise<GoogleRating> {
 
   try {
     const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+      // A slow Places request should not hold up the entire homepage.
+      signal: AbortSignal.timeout(1200),
       headers: {
         "X-Goog-Api-Key": key,
         "X-Goog-FieldMask": "rating,userRatingCount",

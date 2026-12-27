@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import { CalendarScheduler } from "@/components/ui/calendar-scheduler";
 import { Input } from "@/components/ui/input";
@@ -43,20 +43,12 @@ function slotToDate(date: Date, slot: string) {
 
 const PARTY_SIZES = ["1", "2", "3", "4", "5", "6", "7", "8+"];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (delay: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" as const, delay },
-  }),
-};
-
 function guestsLabel(partySize: string) {
   return partySize === "1" ? "1 guest" : `${partySize} guests`;
 }
 
 export default function ReservePage() {
+  const reduceMotion = useReducedMotion();
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [notes, setNotes] = React.useState("");
@@ -175,13 +167,7 @@ export default function ReservePage() {
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col justify-center px-6 py-5 md:px-8">
           {/* Centered header */}
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0}
-            className="mx-auto max-w-2xl text-center"
-          >
+          <div className="mx-auto max-w-2xl text-center">
             <h1 className="text-balance text-2xl font-semibold tracking-tight text-ink md:text-3xl">
               Reserve a Table
             </h1>
@@ -189,33 +175,23 @@ export default function ReservePage() {
               Pick a date and time, tell us how to reach you, and we&apos;ll
               have your table waiting.
             </p>
-          </motion.div>
+          </div>
 
           <AnimatePresence mode="wait">
             {confirmed ? (
               /* ---------- Success state ---------- */
               <motion.div
                 key="success"
-                initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
+                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
                 className="mx-auto mt-10 max-w-xl"
               >
                 <div className="rounded-2xl border border-line bg-card p-10 text-center">
-                  <motion.span
-                    initial={{ scale: 0, rotate: -20 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 22,
-                      delay: 0.15,
-                    }}
-                    className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white"
-                  >
+                  <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white">
                     <Check className="h-7 w-7" strokeWidth={2.5} />
-                  </motion.span>
+                  </span>
                   <h2 className="mt-6 text-2xl font-semibold tracking-tight text-ink">
                     Reservation requested
                   </h2>
@@ -251,18 +227,12 @@ export default function ReservePage() {
               /* ---------- Booking form ---------- */
               <motion.div
                 key="form"
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
+                exit={reduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.14, ease: "easeOut" }}
                 className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_320px]"
               >
                 {/* Scheduler card */}
-                <motion.div
-                  variants={fadeUp}
-                  initial="hidden"
-                  animate="visible"
-                  custom={0.1}
-                  className="rounded-2xl border border-line bg-white p-1 sm:p-2"
-                >
+                <div className="rounded-2xl border border-line bg-white p-1 sm:p-2">
                   <CalendarScheduler
                     title=""
                     timeSlots={availableTimeSlots}
@@ -339,17 +309,11 @@ export default function ReservePage() {
                       )}
                     </div>
                   </CalendarScheduler>
-                </motion.div>
+                </div>
 
                 {/* Sidebar */}
                 <div className="grid gap-4">
-                  <motion.div
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="visible"
-                    custom={0.2}
-                    className="rounded-xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  >
+                  <div className="rounded-xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary">
                         <ClockIcon className="h-5 w-5" />
@@ -374,15 +338,9 @@ export default function ReservePage() {
                         <span>Closed</span>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
 
-                  <motion.div
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="visible"
-                    custom={0.3}
-                    className="rounded-xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  >
+                  <div className="rounded-xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary">
                         <MapPinIcon className="h-5 w-5" />
@@ -396,15 +354,9 @@ export default function ReservePage() {
                       <br />
                       Bushnell, FL 33513
                     </p>
-                  </motion.div>
+                  </div>
 
-                  <motion.div
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="visible"
-                    custom={0.4}
-                    className="rounded-xl bg-accent p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  >
+                  <div className="rounded-xl bg-accent p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-primary">
                         <PhoneIcon className="h-5 w-5" />
@@ -424,7 +376,7 @@ export default function ReservePage() {
                       <PhoneIcon className="h-4 w-4" />
                       (352) 569-1017
                     </a>
-                  </motion.div>
+                  </div>
                 </div>
               </motion.div>
             )}

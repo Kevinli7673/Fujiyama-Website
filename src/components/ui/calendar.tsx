@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, type ChevronProps } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
@@ -58,8 +58,9 @@ function Calendar({
   );
 
   const defaultComponents = {
-    Chevron: (props: any) => {
-      if (props.orientation === "left") {
+    Chevron: ({ orientation, className, style }: ChevronProps) => {
+      const props = { className, style };
+      if (orientation === "left") {
         return <ChevronLeft size={16} strokeWidth={2} {...props} aria-hidden="true" />;
       }
       return <ChevronRight size={16} strokeWidth={2} {...props} aria-hidden="true" />;

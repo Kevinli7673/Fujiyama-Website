@@ -1,19 +1,41 @@
-import { PhoneIcon } from "./icons";
+import Link from "next/link";
+
+const linkClass =
+  "inline-flex min-h-11 items-center underline-offset-4 hover:text-primary hover:underline";
 
 function Nav() {
   return (
-    <header className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/50 to-transparent">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6 md:px-8">
-        <span className="text-xl font-semibold tracking-tight text-paper">
-          Fujiyama
-        </span>
-        <a
-          href="tel:+13525691017"
-          className="inline-flex items-center gap-2 rounded-full border border-paper/40 px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-paper/10"
+    <header className="sticky top-0 z-30 border-b border-ink/10 bg-white">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 text-ink md:h-20 md:px-8">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center text-xl text-primary font-semibold tracking-tight md:text-2xl"
         >
-          <PhoneIcon className="h-4 w-4" />
-          (352) 569-1017
-        </a>
+          Fujiyama
+        </Link>
+        <nav
+          aria-label="Main"
+          className="flex items-center gap-3 text-[0.9375rem] font-medium sm:gap-5 md:gap-8"
+        >
+          <Link
+            href="/menu"
+            className={`${linkClass} min-w-11 justify-center text-base`}
+          >
+            Menu
+          </Link>
+          <a href="#contact" className={`${linkClass} max-md:hidden`}>
+            Hours &amp; location
+          </a>
+          <a href="#story" className={`${linkClass} max-md:hidden`}>
+            Our story
+          </a>
+          <a
+            href="tel:+13525691017"
+            className={`${linkClass} whitespace-nowrap`}
+          >
+            (352) 569-1017
+          </a>
+        </nav>
       </div>
     </header>
   );
