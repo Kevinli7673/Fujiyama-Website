@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import dragonRoll from "../assets/reviews/dragon-roll.jpg";
+import dragonRoll from "../assets/reviews/dragon-roll.webp";
 
 export default function Hero() {
   return (

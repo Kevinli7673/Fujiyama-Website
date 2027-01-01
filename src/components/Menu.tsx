@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import lunch from "../assets/reviews/hibachi-steak-shrimp.jpg";
-import dinner from "../assets/reviews/sushi-sashimi-combo.jpg";
+import lunch from "../assets/reviews/hibachi-steak-shrimp.webp";
+import dinner from "../assets/reviews/sushi-sashimi-combo.webp";
 
 const highlights = [
   {
