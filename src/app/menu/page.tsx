@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { categories, groups, type MenuGroup } from "./menu-data";
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function SectionLinks({
   group,
   entering,
@@ -58,10 +62,7 @@ function SectionLinks({
       section.getBoundingClientRect().top - margin,
       document.documentElement.scrollHeight - window.innerHeight - from,
     );
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const duration = reduced ? 0 : Math.min(300 + Math.abs(distance) / 8, 650);
+    const duration = prefersReducedMotion() ? 0 : Math.min(300 + Math.abs(distance) / 8, 650);
     let start: number | undefined;
 
     function step(now: number) {
@@ -129,7 +130,8 @@ export default function MenuPage() {
   const [query, setQuery] = useState("");
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
-  const [previous, setPrevious] = useState<MenuGroup | null>(null);
+  // The list that is leaving, while the new one fades in.
+  const [previous, setPrevious] = useState<MenuGroup | "search" | null>(null);
   const terms = normalize(query).trim().split(/\s+/);
 
   function resetScroll() {
@@ -139,7 +141,19 @@ export default function MenuPage() {
   }
 
   function toggleSearch() {
-    setPrevious(null);
+    // Search lists every dish from the first tab on, so from the top of that
+    // tab the list only needs to move up, not fade.
+    const unchanged =
+      group === groups[0] &&
+      !query.trim() &&
+      window.scrollY <= (header.current?.offsetHeight ?? 0);
+    setPrevious(
+      unchanged || prefersReducedMotion()
+        ? null
+        : searching
+          ? "search"
+          : group,
+    );
     resetScroll();
     if (searching) toggle.current?.focus({ preventScroll: true });
     setQuery("");
@@ -148,11 +162,13 @@ export default function MenuPage() {
 
   function selectGroup(label: MenuGroup) {
     resetScroll();
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
     // On a quick second tap, keep the list that is already fading out.
-    setPrevious(reduced || label === group ? null : (previous ?? group));
+    const leaving = previous ?? group;
+    setPrevious(
+      prefersReducedMotion() || label === group || label === leaving
+        ? null
+        : leaving,
+    );
     setGroup(label);
   }
 
@@ -201,7 +217,7 @@ export default function MenuPage() {
         <div
           className={
             "sticky top-0 z-10 bg-white pt-5" +
-            (searching ? "" : " min-h-[166px] sm:min-h-[172px]")
+            (interactive ? "" : " min-h-[166px] sm:min-h-[172px]")
           }
         >
           <div className="mb-2 flex min-h-11 items-center justify-between">
@@ -218,47 +234,54 @@ export default function MenuPage() {
               {searching ? "Cancel" : "Search menu"}
             </button>
           </div>
-          {searching ? (
-            <input
-              autoFocus
-              type="search"
-              aria-label="Search all dishes"
-              placeholder="Search all dishes"
-              value={query}
-              onChange={(event) => {
-                resetScroll();
-                setQuery(event.target.value);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") toggleSearch();
-              }}
-              className="h-[49px] w-full border-b border-primary bg-white text-base outline-none placeholder:text-body"
-            />
-          ) : interactive ? (
-            <nav
-              aria-label="Menu categories"
-              className="flex flex-wrap justify-between border-b border-ink/20"
-            >
-              {groups.map((label) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={label === group}
-                  onClick={() => selectGroup(label)}
-                  className="relative min-h-12 min-w-11 cursor-pointer text-base font-medium tracking-tight text-body after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-primary after:opacity-0 after:transition-opacity hover:text-primary aria-pressed:text-primary aria-pressed:after:opacity-100"
+          {interactive && (
+            <div className="relative">
+              <div inert={searching} className="menu-tabs">
+                <nav
+                  aria-label="Menu categories"
+                  className="flex flex-wrap justify-between border-b border-ink/20"
                 >
-                  {label}
-                </button>
-              ))}
-            </nav>
-          ) : null}
-          {interactive && !searching && (
-            <div className="border-b border-ink/10">
-              <SectionLinks
-                key={group}
-                group={group}
-                entering={previous !== null && previous !== group}
-              />
+                  {groups.map((label) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={label === group}
+                      onClick={() => selectGroup(label)}
+                      className="relative min-h-12 min-w-11 cursor-pointer text-base font-medium tracking-tight text-body after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-primary after:opacity-0 after:transition-opacity hover:text-primary aria-pressed:text-primary aria-pressed:after:opacity-100"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+                <div className="menu-sections">
+                  <div className="min-h-0 overflow-clip border-b border-ink/10 [overflow-clip-margin:4px]">
+                    <SectionLinks
+                      key={group}
+                      group={group}
+                      entering={previous !== null && !searching}
+                    />
+                  </div>
+                </div>
+              </div>
+              {searching && (
+                <div className="search-field absolute inset-x-0 top-0 h-[49px]">
+                  <input
+                    autoFocus
+                    type="search"
+                    aria-label="Search all dishes"
+                    placeholder="Search all dishes"
+                    value={query}
+                    onChange={(event) => {
+                      resetScroll();
+                      setQuery(event.target.value);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") toggleSearch();
+                    }}
+                    className="h-full w-full bg-transparent text-base outline-none placeholder:text-body"
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -274,8 +297,8 @@ export default function MenuPage() {
         </p>
         <div className="relative grow overflow-clip">
           <div
-            key={group}
-            className={previous && previous !== group ? "menu-incoming" : ""}
+            key={searching ? "search" : group}
+            className={previous ? "menu-incoming" : ""}
             onAnimationEnd={() => setPrevious(null)}
           >
             {sections.length === 0 && (
@@ -286,7 +309,7 @@ export default function MenuPage() {
             <DishList sections={sections} />
             <MenuFooter />
           </div>
-          {previous && previous !== group && (
+          {previous && previous !== "search" && (
             <div
               key={"outgoing-" + previous}
               inert
