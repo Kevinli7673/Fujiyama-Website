@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/restaurant";
 import "./globals.css";
 
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-instrument-sans",
+// Latin characters only. The Google version adds hundreds of Japanese font files.
+const zenKaku = localFont({
+  src: [
+    { path: "../fonts/zen-kaku-gothic-new-500.woff2", weight: "500" },
+    { path: "../fonts/zen-kaku-gothic-new-700.woff2", weight: "700" },
+  ],
+  variable: "--font-zen-kaku",
 });
 
 export const metadata: Metadata = {
@@ -35,7 +38,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={instrumentSans.variable}
+      className={zenKaku.variable}
     >
       <body className="bg-white" suppressHydrationWarning>
         {children}

@@ -221,7 +221,7 @@ export default function MenuPage() {
           }
         >
           <div className="mb-2 flex min-h-11 items-center justify-between">
-            <h1 className="text-[2rem] font-medium leading-tight tracking-tight sm:text-[2.5rem]">
+            <h1 className="text-[2rem] font-semibold leading-tight tracking-tight sm:text-[2.5rem]">
               Menu
             </h1>
             <button

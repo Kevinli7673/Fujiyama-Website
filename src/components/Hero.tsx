@@ -6,7 +6,7 @@ export default function Hero() {
   return (
     <section className="hero mx-auto grid max-w-6xl items-center gap-8 px-6 pt-9 md:grid-cols-2 md:px-8 md:pt-14">
       <div>
-        <h1 className="text-balance text-[clamp(2.5rem,9vw,3rem)] font-semibold leading-[1.05] tracking-[-0.04em] lg:text-[3.75rem]">
+        <h1 className="text-balance text-[clamp(2.5rem,9vw,3rem)] font-semibold leading-[1.05] tracking-[-0.03em] lg:text-[3.75rem]">
           Hibachi &amp; sushi
           <br />
           in Bushnell

@@ -3,7 +3,7 @@
 
 @theme {
   /* Single clean sans across the whole site */
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-zen-kaku), ui-sans-serif, system-ui, sans-serif;
 
   /* Warm editorial palette — rice paper & cream, not office white */
   --color-ink: #1c1917; /* headings, solid buttons (warm black) */
@@ -15,6 +15,7 @@
 
 body {
   background: var(--color-paper);
+  font-weight: 500;
 }
 
 /* shadcn/ui design tokens — values chosen to match the site's neutral palette */
